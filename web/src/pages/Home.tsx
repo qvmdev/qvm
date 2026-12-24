@@ -5,6 +5,7 @@ import { Footer, Header, usePage } from '../components/Site'
 import { useReveal } from '../components/useReveal'
 import { useEngine } from '../engine/useEngine'
 import { count } from '../format'
+import { REPO } from '../links'
 import { LiveDemo } from './LiveDemo'
 
 const SIZES = [
@@ -29,7 +30,8 @@ const Field = ({ bytes, label }: { bytes: number; label: string }) => {
   )
 }
 
-const COMMANDS = `cargo run --release -p qvm-cli -- run examples/vault.qvm --trace
+const COMMANDS = `git clone ${REPO} && cd qvm
+cargo run --release -p qvm-cli -- run examples/vault.qvm --trace
 cargo test --workspace
 cd web && npm install && npm run dev`
 
@@ -111,9 +113,9 @@ export function Home() {
           <Lattice shape="ribbon" className="ribbon" />
           <div className="wrap" data-reveal>
             <h2>Run it yourself</h2>
-            <p>The same engine works from a terminal. From a copy of the source:</p>
+            <p>The same engine works from a terminal.</p>
             <pre className="commands">{COMMANDS}</pre>
-            <div className="actions"><Link href="/docs" className="button">Get started</Link></div>
+            <div className="actions"><Link href="/docs" className="button">Get started</Link><a href={REPO} className="button quiet">View the source</a></div>
           </div>
         </section>
       </main>

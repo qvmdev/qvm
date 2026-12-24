@@ -222,7 +222,11 @@ describe('site', { concurrency: 4 }, () => {
 
   test('the header and footer link to the project elsewhere', async () => {
     const page = await open('/')
-    for (const area of ['header', 'footer']) assert.equal(await page.locator(area).getByRole('link', { name: 'QVM on X' }).getAttribute('href'), 'https://x.com/qvmdev')
+    for (const area of ['header', 'footer']) {
+      for (const [name, href] of [['GitHub', 'https://github.com/qvmdev/qvm'], ['X', 'https://x.com/qvmdev']]) {
+        assert.equal(await page.locator(area).getByRole('link', { name: `QVM on ${name}`, exact: true }).getAttribute('href'), href)
+      }
+    }
     assert.equal((await page.request.get(await page.locator('meta[property="og:image"]').getAttribute('content').then((u) => base + new URL(u).pathname))).headers()['content-type'], 'image/png')
     await page.context().close()
   })
@@ -239,6 +243,7 @@ describe('site', { concurrency: 4 }, () => {
       for (const href of await page.locator('.prose a').evaluateAll((all) => all.map((a) => a.getAttribute('href')))) links.add(href)
     }
     for (const href of links) {
+      if (href.startsWith('https://github.com/qvmdev/qvm')) continue
       assert.ok(href.startsWith('/'), href)
       await page.goto(base + href)
       assert.equal(await page.getByText('There is nothing here.').count(), 0, href)
