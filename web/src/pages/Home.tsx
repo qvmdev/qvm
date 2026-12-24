@@ -49,12 +49,14 @@ export function Home() {
       <Header />
       <main>
         <section className="hero">
-          <h1>Contracts that check post{'\u2011'}quantum signatures</h1>
-          <p>QVM is an open-source virtual machine, written in Rust, that runs in your browser. Write a contract, sign for it with ML{'\u2011'}DSA{'\u2011'}44, and follow every instruction.</p>
-          <div className="actions"><Link href="/playground" className="button">Open the playground</Link><Link href="/docs" className="button quiet">Read the docs</Link></div>
-          <p className="ca"><b>CA</b> Coming soon</p>
+          <Lattice shape="ribbon" className="ribbon" />
+          <div className="wrap pitch">
+            <h1>The virtual machine for a post{'\u2011'}quantum world.</h1>
+            <p>Write, execute and verify smart contracts using post{'\u2011'}quantum cryptography, directly in your browser.</p>
+            <div className="actions"><Link href="/playground" className="button">Open the playground</Link><Link href="/playground/guided" className="button quiet">Take the guided run</Link></div>
+            <p className="notice">Experimental and not audited. It runs on your device and connects to no network. <Link href="/docs/security">Know the limits</Link></p>
+          </div>
           <LiveDemo />
-          <Lattice shape="terrain" className="terrain" />
         </section>
 
         <section className="wrap statement" data-reveal>
@@ -81,6 +83,7 @@ export function Home() {
               <li><h3>Commit or discard</h3><p>Only HALT replaces the real state with the copy. Anything else throws the copy away.</p></li>
               <li><h3>Write a receipt</h3><p>Either way you get a file that anyone can replay to reach the same result.</p></li>
             </ol>
+            <p className="after"><Link href="/playground/guided">Tamper with a payment and watch it happen</Link></p>
           </div>
         </section>
 
@@ -110,13 +113,13 @@ export function Home() {
         </section>
 
         <section className="closing">
-          <Lattice shape="ribbon" className="ribbon" />
           <div className="wrap" data-reveal>
             <h2>Run it yourself</h2>
             <p>The same engine works from a terminal.</p>
             <pre className="commands">{COMMANDS}</pre>
             <div className="actions"><Link href="/docs" className="button">Get started</Link><a href={REPO} className="button quiet">View the source</a></div>
           </div>
+          <Lattice shape="terrain" className="terrain" />
         </section>
       </main>
       <Footer />

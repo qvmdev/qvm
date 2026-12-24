@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 type Point = [x: number, y: number, size: number, alpha: number]
-type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number, time: number, grow: number, dot: (p: Point) => void) => void
+type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number, time: number, grow: number, dot: (p: Point) => void, lean: [number, number]) => void
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
@@ -40,21 +40,29 @@ const terrain: Draw = (ctx, w, h, time, grow, dot) => {
   }
 }
 
-/** The ribbon from the QVM banner: a tight bundle on the left that opens out. It unfolds from left to right. */
-const ribbon: Draw = (_, w, h, time, grow, dot) => {
-  const strands = 46
-  const steps = Math.round(Math.min(120, w / 9))
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps
-    const open = smooth(0.12, 0.95, u) * grow
+/**
+ * The ribbon from the QVM banner: a sheet of dots, pinched on the left, that opens and folds as it
+ * travels right. The dots drift along it, and it leans a little towards the pointer.
+ */
+const ribbon: Draw = (_, w, h, time, grow, dot, lean) => {
+  const strands = h < 260 ? 40 : 64
+  const steps = Math.round(Math.min(96, w / 9))
+  const drift = (time * 0.22) % 1
+  for (let i = 0; i < steps; i++) {
+    const u = (i + drift) / steps
+    const open = smooth(0.1, 0.95, u) * grow
     const arrived = smooth(u * 0.7, u * 0.7 + 0.3, grow)
+    const ends = smooth(0, 0.16, u) * (1 - smooth(0.7, 1, u))
+    const neck = 0.05 - 0.026 * Math.exp(-((u - 0.2) ** 2) / 0.012)
+    const phase = u * 2.1 - time * 0.13 + lean[0] * 0.5
     for (let s = 0; s < strands; s++) {
       const v = (s / (strands - 1)) * 2 - 1
-      const wave = Math.sin(v * 4.2 + u * 2.4 + time * 0.14)
-      const y = h * (0.5 + v * (0.035 + open * 0.43) + open * 0.075 * wave)
-      const x = u * w + open * 16 * Math.cos(v * 3 + time * 0.1)
-      const fold = 0.35 + 0.65 * Math.abs(Math.cos(v * 4.2 + u * 2.4 + time * 0.14))
-      dot([x, y, 1.1 + fold * 1.2, (1 - fold * 0.55) * arrived * smooth(0, 0.1, u) * (1 - smooth(0.6, 1, u) * 0.95) * 0.85])
+      const angle = v * 4.6 + phase
+      const y = h * (0.5 + v * neck + open * (0.27 * v + 0.15 * Math.sin(angle) + 0.05 * Math.sin(v * 9 - phase * 1.4) + lean[1] * 0.05))
+      const x = u * w + open * w * 0.045 * Math.cos(v * 3.4 + phase * 0.6)
+      // Where the sheet turns towards you the rows crowd together, and read as an edge.
+      const edge = 1 - Math.min(1, Math.abs(0.27 + 0.69 * Math.cos(angle)) / 0.62)
+      dot([x, y, 1.15 + edge * 1.5 + u * 0.5, arrived * ends * (0.3 + edge * 0.7)])
     }
   }
 }
@@ -74,6 +82,8 @@ export function Lattice({ shape, className }: { shape: keyof typeof SHAPES; clas
     let last = 0
     let visible = false
     let since = 0 // when it first came into view
+    const lean: [number, number] = [0, 0] // where the pointer is, from -1 to 1, followed slowly
+    const aim = [0, 0]
 
     const draw = (now: number) => {
       const { clientWidth: w, clientHeight: h } = canvas
@@ -92,12 +102,13 @@ export function Lattice({ shape, className }: { shape: keyof typeof SHAPES; clas
         ctx.fillStyle = ink
         ctx.fillRect(x - size / 2, y - size / 2, size, size)
         ctx.globalAlpha = 1
-      })
+      }, lean)
     }
     const loop = (now: number) => {
       frame = visible && !still.matches ? requestAnimationFrame(loop) : 0
       if (now - last > 40) {
         last = now
+        lean.forEach((at, i) => { lean[i] = at + (aim[i] - at) * 0.05 })
         draw(now)
       }
     }
@@ -108,11 +119,14 @@ export function Lattice({ shape, className }: { shape: keyof typeof SHAPES; clas
       if (visible) since ||= performance.now()
       start()
     })
+    const follow = (e: PointerEvent) => { if (e.pointerType === 'mouse') { aim[0] = (e.clientX / innerWidth) * 2 - 1; aim[1] = (e.clientY / innerHeight) * 2 - 1 } }
+    addEventListener('pointermove', follow, { passive: true })
     resize.observe(canvas)
     watch.observe(canvas)
     still.addEventListener('change', start)
     return () => {
       cancelAnimationFrame(frame)
+      removeEventListener('pointermove', follow)
       resize.disconnect()
       watch.disconnect()
       still.removeEventListener('change', start)

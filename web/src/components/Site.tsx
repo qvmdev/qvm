@@ -40,7 +40,7 @@ export const Footer = () => (
   </footer>
 )
 
-/** Sets the tab title and starts each page at the top. */
+/** Sets the tab title. */
 export function usePage(title: string) {
-  useEffect(() => { document.title = title === 'QVM' ? 'QVM: contracts that check post-quantum signatures' : `${title} · QVM` }, [title])
+  useEffect(() => { document.title = title === 'QVM' ? 'QVM: the virtual machine for a post-quantum world' : `${title} · QVM` }, [title])
 }
