@@ -3,6 +3,8 @@
 Build it with Rust 1.90 or later, from a copy of the source:
 
 ```
+git clone https://github.com/qvmdev/qvm
+cd qvm
 cargo install --path crates/qvm-cli
 ```
 

@@ -17,9 +17,11 @@ The name stands for Quantum Virtual Machine because of the signatures it checks.
 
 ## Run it from a terminal
 
-You need Rust 1.90 or later. From a copy of the source:
+You need Rust 1.90 or later. Then:
 
 ```
+git clone https://github.com/qvmdev/qvm
+cd qvm
 cargo run --release -p qvm-cli -- run examples/vault.qvm --trace
 ```
 

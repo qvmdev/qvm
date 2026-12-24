@@ -2,6 +2,8 @@
 
 # QVM
 
+[![CI](https://github.com/qvmdev/qvm/actions/workflows/ci.yml/badge.svg)](https://github.com/qvmdev/qvm/actions/workflows/ci.yml)
+
 [Website](https://qvm-ashen.vercel.app) · [Playground](https://qvm-ashen.vercel.app/playground) · [Documentation](https://qvm-ashen.vercel.app/docs) · [X](https://x.com/qvmdev)
 
 A small virtual machine for experimenting with contracts that check post-quantum signatures. The engine is written in Rust and also runs in the browser through WebAssembly.
@@ -16,6 +18,11 @@ A small virtual machine for experimenting with contracts that check post-quantum
 > **Experimental.** QVM is not audited and does not offer production-grade security. It runs locally, connects to no network and is not compatible with Solana or any other chain. See [Limits and security](docs/security.md). It does not simulate a quantum computer.
 
 ## Start
+
+```
+git clone https://github.com/qvmdev/qvm
+cd qvm
+```
 
 The site needs Node 22.12 or later:
 

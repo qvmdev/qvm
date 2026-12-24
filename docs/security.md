@@ -47,4 +47,4 @@ At the time of writing, in December 2026, ML-DSA-44 transaction signatures were 
 
 ## Reporting a problem
 
-If a failed transaction changes state, an invalid signature is accepted, or a receipt replays when it should not, that is a bug worth reporting. Please include the receipt.
+If a failed transaction changes state, an invalid signature is accepted, or a receipt replays when it should not, that is a bug worth reporting. Please [open an issue](https://github.com/qvmdev/qvm/issues) and include the receipt.
