@@ -1,0 +1,8 @@
+target
+.toolchain
+crates
+scripts
+web/node_modules
+web/dist
+web/tests
+*.log
