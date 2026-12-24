@@ -1,0 +1,17 @@
+[package]
+name = "qvm-wasm"
+description = "Browser bindings for the QVM engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+qvm-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen = "=0.2.130"
+getrandom = { version = "0.4", features = ["wasm_js"] }
