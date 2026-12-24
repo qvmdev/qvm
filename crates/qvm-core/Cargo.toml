@@ -1,0 +1,21 @@
+[package]
+name = "qvm-core"
+description = "The QVM engine: assembler, stack machine, ledger, signatures and receipts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+ed25519-dalek = { version = "3", default-features = false, features = ["alloc", "fast", "zeroize"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
+hex = "0.4"
+ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
+ruint = { version = "1", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+sha3 = { version = "0.12", default-features = false }
+
+[dev-dependencies]
+fips204 = "0.5"
+proptest = "1.12.0"

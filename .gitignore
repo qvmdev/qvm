@@ -1,0 +1,7 @@
+/target
+/.toolchain
+node_modules
+/web/dist
+.vercel
+.env*
+*.log
