@@ -220,6 +220,84 @@ describe('site', { concurrency: 4 }, () => {
     await still.context().close()
   })
 
+  test('the guided run: what Alice signed is paid once, and nothing else is', async () => {
+    const page = await open('/playground/guided', undefined, { reducedMotion: 'reduce' })
+    const real = () => page.locator('.ledger tbody td:nth-child(2)').allInnerTexts()
+    const verdict = page.locator('.verdict-line')
+    const send = async (change, expected, why, balances) => {
+      if (change) await page.getByRole('radio', { name: change }).check()
+      await page.getByRole('button', { name: /^Send/ }).click()
+      await verdict.getByText(expected).waitFor()
+      await verdict.getByText(why).waitFor()
+      assert.deepEqual(await real(), balances, `${change}: ${expected}`)
+    }
+    const start = ['2,000', '100', '0']
+    await page.getByRole('button', { name: 'Sign as Alice' }).waitFor()
+    assert.deepEqual(await real(), start)
+    assert.ok(await page.getByRole('button', { name: 'Send it' }).isDisabled())
+    await page.getByRole('button', { name: 'Sign as Alice' }).click()
+
+    await send('The amount', 'Refused, and undone', 'Alice signed 250 to Bob. What arrived says 900 to Bob.', start)
+    assert.deepEqual(await page.locator('.copy b').allInnerTexts(), ['1,100', '1,000', '0'], 'the payment that was undone is still shown')
+    await page.getByLabel('New amount').fill('5000')
+    await send(null, 'Refused, and undone', 'The vault holds 2,000, which is not enough to pay 5,000.', start)
+    await page.getByLabel('New amount').fill('lots')
+    assert.ok(await page.getByRole('button', { name: /^Send/ }).isDisabled())
+    await send('Who gets paid', 'Refused, and undone', 'What arrived says 250 to Mallory.', start)
+    await send('Alice’s signature', 'Refused, and undone', '1 byte of Alice’s signature changed', start)
+    await send('Bob’s signature', 'Refused at the door', 'the contract was never started', start)
+    await page.getByText('No instructions ran.').waitFor()
+
+    const paid = ['1,750', '350', '0']
+    await send('Nothing.', 'Accepted. 250 to Bob.', 'The copy became the real state.', paid)
+    await send(null, 'Refused, and undone', 'This approval was already used.', paid)
+    await page.getByRole('button', { name: 'Sign again' }).click()
+    await page.locator('.signature canvas').click({ position: { x: 200, y: 50 } })
+    await send(null, 'Refused, and undone', '1 byte of Alice’s signature changed', paid)
+    await page.locator('.signature canvas').click({ position: { x: 200, y: 50 } })
+    await send(null, 'Accepted. 250 to Bob.', 'The copy became the real state.', ['1,500', '600', '0'])
+
+    await page.getByRole('button', { name: 'Start over' }).click()
+    assert.deepEqual(await real(), start)
+    await page.getByRole('link', { name: 'Read the contract' }).click()
+    await run(page)
+    await status(page, 'Committed')
+    await page.context().close()
+  })
+
+  test('the guided run shows its working at full speed on a phone', async () => {
+    const page = await open('/playground/guided', { width: 390, height: 844 })
+    await page.getByRole('button', { name: 'Sign as Alice' }).click()
+    await page.getByRole('button', { name: 'Send it' }).click()
+    for (const text of ['Checking who sent it', 'Paying, on a copy', 'Checking what Alice signed', 'Accepted. 250 to Bob.']) await page.locator('.verdict-line').getByText(text).waitFor()
+    const box = await page.locator('.verdict-line').boundingBox()
+    assert.ok(box.y >= 0 && box.y < 844, 'the result is on screen')
+    // Leaving halfway through must not break anything.
+    await page.getByRole('button', { name: 'Send again' }).click()
+    await page.getByRole('link', { name: 'Lab', exact: true }).click()
+    await page.getByRole('heading', { name: 'Cryptography lab' }).waitFor()
+    await page.waitForTimeout(3000)
+    await page.context().close()
+  })
+
+  test('moving between pages starts each one at the top, and quick clicks are fine', async () => {
+    const page = await open('/')
+    await page.getByRole('heading', { name: 'The virtual machine for a post' }).waitFor()
+    assert.equal(await page.getByText('Coming soon').count(), 0)
+    await page.locator('footer').scrollIntoViewIfNeeded()
+    await page.locator('footer').getByRole('link', { name: 'Language' }).click()
+    await page.locator('.prose h1', { hasText: 'Language' }).waitFor()
+    await until(() => page.evaluate(() => scrollY === 0), 'the next page did not start at the top')
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    await page.evaluate(() => { for (const href of ['/benchmarks', '/playground', '/docs']) document.querySelector(`#site-nav a[href="${href}"]`).click() })
+    await page.locator('.prose h1', { hasText: 'Getting started' }).waitFor()
+    await nav.getByRole('link', { name: 'Benchmarks' }).click()
+    await page.getByRole('button', { name: 'Measure on this device' }).waitFor()
+    await page.goBack()
+    await page.locator('.prose h1', { hasText: 'Getting started' }).waitFor()
+    await page.context().close()
+  })
+
   test('the header and footer link to the project elsewhere', async () => {
     const page = await open('/')
     for (const area of ['header', 'footer']) {
@@ -257,7 +335,7 @@ describe('site', { concurrency: 4 }, () => {
   test('nothing scrolls sideways at phone, tablet or desktop width', async () => {
     for (const width of [360, 900, 1440]) {
       const page = await open('/', { width, height: 850 })
-      for (const path of ['/', '/playground', '/playground/lab', '/benchmarks', '/docs/instructions']) {
+      for (const path of ['/', '/playground/guided', '/playground', '/playground/lab', '/benchmarks', '/docs/instructions']) {
         await page.goto(base + path)
         await page.locator('h1').first().waitFor({ state: 'attached' })
         await page.waitForTimeout(300)
