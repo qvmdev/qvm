@@ -5,7 +5,7 @@ const scenarios = import.meta.glob<Scenario>('../../examples/*.json', { import: 
 
 export interface Example { id: string; title: string; about: string; source: string; scenario: Scenario }
 
-const order = ['vault', 'multisig', 'migrate', 'oracle', 'counter', 'fibonacci', 'rollback']
+const order = ['vault', 'approval', 'multisig', 'migrate', 'oracle', 'counter', 'fibonacci', 'rollback']
 
 /** The first comment line of a contract is its title and the next few say what it does. */
 export const EXAMPLES: Example[] = order.map((id) => {

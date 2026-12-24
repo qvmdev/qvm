@@ -29,6 +29,9 @@ pub struct WitnessRequest {
     /// What to sign: the transaction itself, or the `HASH` of these values.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub over: Option<Vec<String>>,
+    /// A signature made earlier, to attach as it is. Without one, a new signature is made.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature: Option<Hex>,
 }
 
 /// A transaction as a person writes it. Amounts and arguments are numbers or `@names`.
@@ -282,11 +285,12 @@ impl Sandbox {
                 Some(values) if values.is_empty() || values.len() > 8 => return Err("a witness signs between 1 and 8 values".into()),
                 Some(values) => crypto::hash_words(&values.iter().map(|v| self.value(v)).collect::<Result<Vec<_>, _>>()?),
             };
-            signed.witnesses.push(Witness {
-                scheme: key.scheme(),
-                public_key: Hex(key.public_key().to_vec()),
-                signature: Hex(key.sign(&message.to_bytes())?),
-            });
+            let signature = match &w.signature {
+                None => Hex(key.sign(&message.to_bytes())?),
+                Some(made) if made.0.len() == key.scheme().signature_len() => made.clone(),
+                Some(_) => return Err(format!("a {} signature is {} bytes", key.scheme(), key.scheme().signature_len())),
+            };
+            signed.witnesses.push(Witness { scheme: key.scheme(), public_key: Hex(key.public_key().to_vec()), signature });
         }
         Ok(signed)
     }

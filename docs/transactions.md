@@ -49,6 +49,7 @@ The sender's signature does not cover the witnesses. Someone relaying a transact
 | File | Shows |
 | --- | --- |
 | `vault.qvm` | A withdrawal approved by an ML-DSA-44 witness |
+| `approval.qvm` | An approval signed earlier, which anyone can deliver once. The [guided run](/playground/guided) uses it |
 | `multisig.qvm` | Two of three signers, with a subroutine |
 | `migrate.qvm` | Moving control from an Ed25519 key to an ML-DSA-44 key |
 | `oracle.qvm` | Data signed separately from the transaction |

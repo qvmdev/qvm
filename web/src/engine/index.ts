@@ -6,7 +6,8 @@ export const SCHEMES: Scheme[] = ['ed25519', 'ml-dsa-44']
 export const SCHEME_NAMES: Record<Scheme, string> = { ed25519: 'Ed25519', 'ml-dsa-44': 'ML-DSA-44' }
 
 export interface AccountSetup { name: string; scheme: Scheme; balance: string }
-export interface WitnessRequest { by: string; over?: string[] }
+/** `signature` attaches one made earlier, as hex, instead of making a new one. */
+export interface WitnessRequest { by: string; over?: string[]; signature?: string }
 export interface TransactionRequest { from: string; value: string; args: string[]; fuelLimit: number; witnesses: WitnessRequest[] }
 export interface Scenario { accounts: AccountSetup[]; contractBalance: string; transaction: TransactionRequest }
 export type Tamper = 'none' | 'signature' | 'witness' | 'value' | 'argument'
@@ -61,7 +62,7 @@ export class Session {
   receipt = (): string | undefined => this.#inner.receipt()
 }
 
-const bytes = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], (b) => parseInt(b, 16))
+export const fromHex = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], (b) => parseInt(b, 16))
 export const toHex = (data: Uint8Array) => Array.from(data, (b) => b.toString(16).padStart(2, '0')).join('')
 
 const engine = {
@@ -69,8 +70,8 @@ const engine = {
   check: (source: string, names: string[]): Result<null> => JSON.parse(wasm.check(source, names)),
   describe: (): Description => JSON.parse(wasm.describe()),
   keygen: (scheme: Scheme): Key => JSON.parse(wasm.keygen(scheme)),
-  sign: (key: Key, message: Uint8Array) => wasm.sign(key.scheme, bytes(key.seed), message),
-  verify: (key: Key, message: Uint8Array, signature: Uint8Array) => wasm.verify(key.scheme, bytes(key.publicKey), message, signature),
+  sign: (key: Key, message: Uint8Array) => wasm.sign(key.scheme, fromHex(key.seed), message),
+  verify: (key: Key, message: Uint8Array, signature: Uint8Array) => wasm.verify(key.scheme, fromHex(key.publicKey), message, signature),
   replay: (receipt: string): Check[] => JSON.parse(wasm.replayReceipt(receipt)),
   bench: (operation: Operation, scheme: Scheme, budget: number): Measurement => JSON.parse(wasm.bench(operation, scheme, budget)),
 }

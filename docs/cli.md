@@ -54,6 +54,6 @@ The exit code is 0 for success, 1 if the transaction was reverted or rejected or
 }
 ```
 
-Amounts and arguments are strings holding a number, or `@name` for an account's address, or `@contract`. A witness signs the transaction unless it has `"over": ["3200", "8"]`, in which case it signs the `HASH` of those values.
+Amounts and arguments are strings holding a number, or `@name` for an account's address, or `@contract`. A witness signs the transaction unless it has `"over": ["3200", "8"]`, in which case it signs the `HASH` of those values. To attach a signature made earlier, give it as hex in `"signature"`.
 
 Each run makes new keys, so addresses and state roots differ from one run to the next.

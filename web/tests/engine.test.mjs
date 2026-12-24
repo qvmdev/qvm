@@ -23,7 +23,7 @@ function run(name, tamper = 'none') {
 
 test('every example runs, and its receipt replays', () => {
   const names = readdirSync(at('../../examples')).filter((f) => f.endsWith('.qvm')).map((f) => f.slice(0, -4))
-  assert.equal(names.length, 7)
+  assert.equal(names.length, 8)
   for (const name of names) {
     const { view, receipt } = run(name)
     assert.equal(view.status, name === 'rollback' ? 'reverted' : 'committed', name)

@@ -1,10 +1,10 @@
 //! Every example contract, run through the same session the playground uses.
 
-use qvm_core::Word;
 use qvm_core::ledger::World;
 use qvm_core::receipt::{Outcome, Receipt, replay};
 use qvm_core::sandbox::{Sandbox, Scenario, Tamper, TransactionRequest, View};
 use qvm_core::vm::{Rejection, Trap};
+use qvm_core::{Hex, Word};
 use std::collections::BTreeSet;
 
 fn load(name: &str) -> (Sandbox, Scenario) {
@@ -117,6 +117,54 @@ fn oracle_takes_each_signed_round_once() {
 }
 
 #[test]
+fn approval_pays_what_was_signed_once() {
+    let (mut s, Scenario { transaction: tx, .. }) = load("approval");
+    // Too little fuel to start, so this only gets the approval signed.
+    let mut unsent = tx.clone();
+    unsent.fuel_limit = 0;
+    assert!(matches!(send(&mut s, &unsent, Tamper::None), Outcome::Rejected { reason: Rejection::FuelLimit, .. }));
+    let signature = s.receipt().unwrap().signed_transaction.witnesses[0].signature.clone();
+    let mut tx = tx.clone();
+    tx.witnesses[0].signature = Some(signature.clone());
+
+    for (arg, value) in [(0, "251"), (0, "900"), (1, "@mallory")] {
+        let mut changed = tx.clone();
+        changed.args[arg] = value.into();
+        assert!(reverted(send(&mut s, &changed, Tamper::None), Trap::RequirementFailed), "{value}");
+    }
+    for byte in [0, 1000, 2419] {
+        let mut damaged = signature.clone();
+        damaged.0[byte] ^= 1;
+        let mut changed = tx.clone();
+        changed.witnesses[0].signature = Some(damaged);
+        assert!(reverted(send(&mut s, &changed, Tamper::None), Trap::RequirementFailed), "byte {byte}");
+    }
+    assert!(bad_signature(send(&mut s, &tx, Tamper::Signature)));
+
+    assert_eq!(send(&mut s, &tx, Tamper::None), Outcome::Committed);
+    assert_eq!(s.receipt().unwrap().signed_transaction.witnesses[0].signature, signature, "the attached signature is the one sent");
+    let view = s.view();
+    assert_eq!((state(&view, "payments"), balance(&view, "bob"), balance(&view, "contract")), (n(1), n(350), n(1750)));
+    assert!(reverted(send(&mut s, &tx, Tamper::None), Trap::RequirementFailed), "an approval works once");
+
+    tx.witnesses[0].signature = Some(Hex(vec![0; 5]));
+    assert_eq!(s.begin(&tx, Tamper::Witness).unwrap_err(), "a ml-dsa-44 signature is 2420 bytes");
+}
+
+#[test]
+fn approval_shows_the_payment_before_undoing_it() {
+    let (mut s, Scenario { transaction: mut tx, .. }) = load("approval");
+    tx.args[0] = "900".into();
+    s.begin(&tx, Tamper::None).unwrap();
+    s.step(3, &BTreeSet::new());
+    let view = s.view();
+    let bob = view.accounts.iter().find(|a| a.name == "bob").unwrap();
+    assert_eq!((view.status, bob.committed, bob.pending), ("running", n(100), n(1000)));
+    s.step(u64::MAX, &BTreeSet::new());
+    assert_eq!((s.view().status, balance(&s.view(), "bob"), balance(&s.view(), "contract")), ("reverted", n(100), n(2000)));
+}
+
+#[test]
 fn fibonacci() {
     let (mut s, Scenario { transaction: mut tx, .. }) = load("fibonacci");
     assert_eq!(send(&mut s, &tx, Tamper::None), Outcome::Committed);
@@ -146,7 +194,7 @@ fn every_example_file_is_tested_here() {
         .filter_map(|f| f.unwrap().file_name().into_string().unwrap().strip_suffix(".qvm").map(String::from))
         .collect();
     names.sort();
-    assert_eq!(names, ["counter", "fibonacci", "migrate", "multisig", "oracle", "rollback", "vault"]);
+    assert_eq!(names, ["approval", "counter", "fibonacci", "migrate", "multisig", "oracle", "rollback", "vault"]);
 }
 
 #[test]

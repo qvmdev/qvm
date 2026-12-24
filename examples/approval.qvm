@@ -1,0 +1,29 @@
+; Signed approval
+; Pays the person the owner approved, the amount the owner approved, once.
+; Anyone can deliver the approval. The payment comes before the check, and
+; is undone with everything else if the check fails.
+;
+; Argument 0: amount
+; Argument 1: recipient
+
+.slot owner = @alice
+.slot payments
+
+    ARG 0
+    ARG 1
+    TRANSFER            ; on the working copy, so nothing is final yet
+
+    PUSH 0              ; witness number
+    THIS                ; this contract,
+    ARG 0               ; this amount,
+    ARG 1               ; this recipient
+    SGET payments       ; and this payment, so an approval works once
+    HASH 4              ; is what the owner must have signed
+    SGET owner
+    VERIFY_PQ
+    REQUIRE             ; if not, the payment is undone
+
+    SGET payments
+    ADD 1
+    SPUT payments
+    HALT

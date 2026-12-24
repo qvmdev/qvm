@@ -1,0 +1,40 @@
+{
+  "accounts": [
+    {
+      "name": "alice",
+      "scheme": "ml-dsa-44",
+      "balance": "100"
+    },
+    {
+      "name": "bob",
+      "scheme": "ed25519",
+      "balance": "100"
+    },
+    {
+      "name": "mallory",
+      "scheme": "ed25519",
+      "balance": "0"
+    }
+  ],
+  "contractBalance": "2000",
+  "transaction": {
+    "from": "bob",
+    "value": "0",
+    "args": [
+      "250",
+      "@bob"
+    ],
+    "fuelLimit": 200000,
+    "witnesses": [
+      {
+        "by": "alice",
+        "over": [
+          "@contract",
+          "250",
+          "@bob",
+          "0"
+        ]
+      }
+    ]
+  }
+}
