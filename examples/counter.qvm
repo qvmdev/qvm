@@ -1,0 +1,16 @@
+; Counter
+; Adds one each time it runs. Run it twice to see state carry over.
+
+.slot count
+.slot last_caller
+
+    SGET count
+    ADD 1
+    DUP 1
+    SPUT count
+
+    CALLER
+    SPUT last_caller
+
+    EMIT 1              ; the new count
+    HALT

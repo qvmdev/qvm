@@ -1,0 +1,30 @@
+; Price feed
+; Accepts a price that the oracle signed somewhere else.
+; The witness covers the price and the round, not this transaction,
+; so anyone can deliver it.
+;
+; Argument 0: price
+; Argument 1: round
+
+.slot oracle = @oracle
+.slot price
+.slot round = 7
+
+    ARG 1
+    SGET round
+    GT
+    REQUIRE             ; newer than the last one
+
+    PUSH 0
+    ARG 0
+    ARG 1
+    HASH 2              ; what the oracle signed
+    SGET oracle
+    VERIFY_PQ
+    REQUIRE
+
+    ARG 0
+    SPUT price
+    ARG 1
+    SPUT round
+    HALT

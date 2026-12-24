@@ -1,0 +1,37 @@
+; Fibonacci
+; Fills memory with the sequence, then stores the last number.
+;
+; Argument 0: which number, from 1 to 1023
+
+.slot result
+
+    PUSH 1
+    STORE 1
+    PUSH 2              ; i
+
+next:
+    DUP 1
+    ARG 0
+    GT
+    JUMPIF done         ; stop once i is past the target
+
+    DUP 1
+    SUB 1
+    LOAD
+    DUP 2
+    SUB 2
+    LOAD
+    ADD
+    DUP 2
+    STORE               ; memory[i] = memory[i-1] + memory[i-2]
+
+    ADD 1
+    JUMP next
+
+done:
+    ARG 0
+    LOAD
+    DUP 1
+    SPUT result
+    EMIT 1
+    HALT

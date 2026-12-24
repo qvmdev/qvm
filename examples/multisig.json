@@ -1,0 +1,44 @@
+{
+  "accounts": [
+    {
+      "name": "alice",
+      "scheme": "ml-dsa-44",
+      "balance": "0"
+    },
+    {
+      "name": "bob",
+      "scheme": "ml-dsa-44",
+      "balance": "0"
+    },
+    {
+      "name": "carol",
+      "scheme": "ml-dsa-44",
+      "balance": "0"
+    },
+    {
+      "name": "dave",
+      "scheme": "ed25519",
+      "balance": "10"
+    }
+  ],
+  "contractBalance": "900",
+  "transaction": {
+    "from": "dave",
+    "value": "0",
+    "args": [
+      "0",
+      "2",
+      "300",
+      "@dave"
+    ],
+    "fuelLimit": 200000,
+    "witnesses": [
+      {
+        "by": "alice"
+      },
+      {
+        "by": "carol"
+      }
+    ]
+  }
+}

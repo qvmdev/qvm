@@ -1,0 +1,35 @@
+; Vault
+; Only the owner can withdraw, and only with an ML-DSA-44 signature.
+; Anyone may send the transaction. What counts is the owner's witness.
+;
+; Argument 0: amount
+; Argument 1: recipient
+
+.const LIMIT 500
+.slot owner = @alice
+.slot withdrawn
+
+    PUSH 0              ; witness number
+    TXHASH              ; what the owner signed
+    SGET owner          ; who must have signed it
+    VERIFY_PQ
+    REQUIRE
+
+    ARG 0
+    GT LIMIT
+    NOT
+    REQUIRE             ; amount is at most LIMIT
+
+    ARG 0
+    ARG 1
+    TRANSFER
+
+    SGET withdrawn
+    ARG 0
+    ADD
+    SPUT withdrawn
+
+    ARG 1
+    ARG 0
+    EMIT 2              ; recipient, amount
+    HALT

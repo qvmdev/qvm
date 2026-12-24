@@ -1,0 +1,33 @@
+{
+  "accounts": [
+    {
+      "name": "oracle",
+      "scheme": "ml-dsa-44",
+      "balance": "0"
+    },
+    {
+      "name": "courier",
+      "scheme": "ed25519",
+      "balance": "100"
+    }
+  ],
+  "contractBalance": "0",
+  "transaction": {
+    "from": "courier",
+    "value": "0",
+    "args": [
+      "3200",
+      "8"
+    ],
+    "fuelLimit": 200000,
+    "witnesses": [
+      {
+        "by": "oracle",
+        "over": [
+          "3200",
+          "8"
+        ]
+      }
+    ]
+  }
+}

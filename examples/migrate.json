@@ -1,0 +1,31 @@
+{
+  "accounts": [
+    {
+      "name": "old_key",
+      "scheme": "ed25519",
+      "balance": "100"
+    },
+    {
+      "name": "new_key",
+      "scheme": "ml-dsa-44",
+      "balance": "0"
+    }
+  ],
+  "contractBalance": "0",
+  "transaction": {
+    "from": "old_key",
+    "value": "0",
+    "args": [
+      "@new_key"
+    ],
+    "fuelLimit": 200000,
+    "witnesses": [
+      {
+        "by": "old_key"
+      },
+      {
+        "by": "new_key"
+      }
+    ]
+  }
+}

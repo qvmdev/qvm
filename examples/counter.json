@@ -1,0 +1,22 @@
+{
+  "accounts": [
+    {
+      "name": "alice",
+      "scheme": "ml-dsa-44",
+      "balance": "100"
+    },
+    {
+      "name": "bob",
+      "scheme": "ed25519",
+      "balance": "100"
+    }
+  ],
+  "contractBalance": "0",
+  "transaction": {
+    "from": "alice",
+    "value": "0",
+    "args": [],
+    "fuelLimit": 200000,
+    "witnesses": []
+  }
+}

@@ -1,0 +1,22 @@
+; Rollback
+; Pays first and checks afterwards, which is the wrong order.
+; The check fails and the payment never happened.
+; Change argument 0 to 300 to see it commit.
+;
+; Argument 0: amount
+
+.const LIMIT 500
+.slot paid
+
+    ARG 0
+    CALLER
+    TRANSFER            ; the contract pays
+
+    ARG 0
+    SPUT paid           ; and writes it down
+
+    ARG 0
+    GT LIMIT
+    NOT
+    REQUIRE             ; too much: everything above is undone
+    HALT

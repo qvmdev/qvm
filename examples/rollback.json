@@ -1,0 +1,19 @@
+{
+  "accounts": [
+    {
+      "name": "alice",
+      "scheme": "ml-dsa-44",
+      "balance": "100"
+    }
+  ],
+  "contractBalance": "1000",
+  "transaction": {
+    "from": "alice",
+    "value": "40",
+    "args": [
+      "900"
+    ],
+    "fuelLimit": 200000,
+    "witnesses": []
+  }
+}

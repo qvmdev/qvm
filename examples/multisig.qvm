@@ -1,0 +1,40 @@
+; Two of three
+; Pays out when two different signers approve with ML-DSA-44.
+; Slots 0, 1 and 2 hold the signers, so a signer's number is also its slot.
+;
+; Argument 0: number of the first signer
+; Argument 1: number of the second signer
+; Argument 2: amount
+; Argument 3: recipient
+
+.slot signer_0 = @alice
+.slot signer_1 = @bob
+.slot signer_2 = @carol
+
+    ARG 0
+    ARG 1
+    LT
+    REQUIRE             ; in order, so nobody counts twice
+    ARG 1
+    LT 3
+    REQUIRE
+
+    PUSH 0
+    ARG 0
+    CALL check
+    PUSH 1
+    ARG 1
+    CALL check
+
+    ARG 2
+    ARG 3
+    TRANSFER
+    HALT
+
+check:                  ; takes: witness number, signer number
+    SGET
+    TXHASH
+    SWAP 1              ; now: witness, digest, signer
+    VERIFY_PQ
+    REQUIRE
+    RET

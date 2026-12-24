@@ -1,0 +1,27 @@
+; Migrate
+; Hands control from an Ed25519 key to an ML-DSA-44 key.
+; Both keys sign, so a mistyped new key cannot lock the contract.
+; Run it twice: the old key no longer works the second time.
+;
+; Argument 0: the new owner
+
+.slot owner = @old_key
+.slot migrated
+
+    PUSH 0
+    TXHASH
+    SGET owner
+    VERIFY_ED
+    REQUIRE             ; the current owner agrees
+
+    PUSH 1
+    TXHASH
+    ARG 0
+    VERIFY_PQ
+    REQUIRE             ; the new key exists and agrees
+
+    ARG 0
+    SPUT owner
+    PUSH 1
+    SPUT migrated
+    HALT

@@ -1,0 +1,19 @@
+{
+  "accounts": [
+    {
+      "name": "alice",
+      "scheme": "ed25519",
+      "balance": "100"
+    }
+  ],
+  "contractBalance": "0",
+  "transaction": {
+    "from": "alice",
+    "value": "0",
+    "args": [
+      "24"
+    ],
+    "fuelLimit": 200000,
+    "witnesses": []
+  }
+}
