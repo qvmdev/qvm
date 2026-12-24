@@ -50,6 +50,7 @@ export function Home() {
           <h1>Contracts that check post{'\u2011'}quantum signatures</h1>
           <p>QVM is an open-source virtual machine, written in Rust, that runs in your browser. Write a contract, sign for it with ML{'\u2011'}DSA{'\u2011'}44, and follow every instruction.</p>
           <div className="actions"><Link href="/playground" className="button">Open the playground</Link><Link href="/docs" className="button quiet">Read the docs</Link></div>
+          <p className="ca"><b>CA</b> Coming soon</p>
           <LiveDemo />
           <Lattice shape="terrain" className="terrain" />
         </section>
