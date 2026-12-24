@@ -10,6 +10,8 @@ The name stands for Quantum Virtual Machine because of the signatures it checks.
 
 ## Try it in the browser
 
+New to this? The [guided run](/playground/guided) shows the idea without any code. To work with the contract itself:
+
 1. Open the [playground](/playground). The Vault example is already deployed.
 2. Press **Run**. Bob asks the vault for 250, with Alice's ML-DSA-44 signature attached. The contract checks it and pays.
 3. Under **After signing**, choose **Damage the first witness** and run again. The transaction reverts and no balance moves.

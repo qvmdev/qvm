@@ -5,6 +5,7 @@ import type { Engine } from '../engine'
 import { useEngine } from '../engine/useEngine'
 import { EXAMPLES } from '../examples'
 import { Editor } from './Editor'
+import { Guided } from './Guided'
 import { Lab } from './Lab'
 import { MachinePanel } from './Machine'
 import { Output } from './Output'
@@ -104,21 +105,23 @@ function Workbench({ engine }: { engine: Engine }) {
   )
 }
 
+/** Address, page title and label. The first is for people who have never seen a contract. */
+const TABS = [['guided', 'Guided run', 'Guided'], [undefined, 'Playground', 'Advanced'], ['lab', 'Cryptography lab', 'Lab']] as const
+
 export default function Playground() {
   const { tab } = useParams()
-  const lab = tab === 'lab'
-  usePage(lab ? 'Cryptography lab' : 'Playground')
+  const [, title] = TABS.find(([id]) => id === tab) ?? TABS[1]
+  usePage(title)
   const { engine, failed } = useEngine()
   return (
-    <div className={lab ? 'app' : 'app fixed'}>
+    <div className={title === 'Playground' ? 'app fixed' : 'app'}>
       <Header>
         <div className="segments app-switch" role="group" aria-label="Playground section">
-          <Link href="/playground" aria-current={lab ? undefined : 'page'}>Contract</Link>
-          <Link href="/playground/lab" aria-current={lab ? 'page' : undefined}>Cryptography lab</Link>
+          {TABS.map(([id, name, label]) => <Link key={label} href={id ? `/playground/${id}` : '/playground'} aria-current={name === title ? 'page' : undefined}>{label}</Link>)}
         </div>
       </Header>
       {!engine ? <main className="loading" role="status">{failed ? 'The engine did not load. This browser may not support WebAssembly, or the connection dropped. Reload to try again.' : 'Loading the engine'}</main>
-        : lab ? <Lab engine={engine} /> : <Workbench engine={engine} />}
+        : tab === 'lab' ? <Lab engine={engine} /> : tab === 'guided' ? <Guided engine={engine} /> : <Workbench engine={engine} />}
     </div>
   )
 }

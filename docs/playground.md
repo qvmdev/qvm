@@ -2,6 +2,17 @@
 
 The playground is the real engine compiled to WebAssembly. What you see on screen is read from it after each step.
 
+## Guided run
+
+The [guided run](/playground/guided) needs no code. Alice signs an approval to pay from a vault. You can then change the amount, the recipient or the signature, send it, and watch four checks decide what happens:
+
+1. The machine checks the sender's own signature. If it is wrong, the transaction is rejected and the contract never starts.
+2. The contract makes the payment on a working copy of the balances.
+3. The contract checks Alice's ML-DSA-44 signature against the amount and recipient that arrived.
+4. If that passes, the copy becomes the real state. If not, the transaction reverts and the copy is thrown away.
+
+It runs the Signed approval example, which you can also open in the advanced playground. The rest of this page is about that one.
+
 ## Panels
 
 - **Transaction** (left): who sends, the amount, the arguments, and any witnesses. The accounts and their starting balances are below.
