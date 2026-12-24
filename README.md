@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/qvmdev/qvm/actions/workflows/ci.yml/badge.svg)](https://github.com/qvmdev/qvm/actions/workflows/ci.yml)
 
-[Website](https://qvm-ashen.vercel.app) · [Guided run](https://qvm-ashen.vercel.app/playground/guided) · [Playground](https://qvm-ashen.vercel.app/playground) · [Documentation](https://qvm-ashen.vercel.app/docs) · [X](https://x.com/qvmdev)
+[Website](https://qvmdev.fun) · [Guided run](https://qvmdev.fun/playground/guided) · [Playground](https://qvmdev.fun/playground) · [Documentation](https://qvmdev.fun/docs) · [X](https://x.com/qvmdev)
 
 A small virtual machine for experimenting with contracts that check post-quantum signatures. The engine is written in Rust and also runs in the browser through WebAssembly.
 
